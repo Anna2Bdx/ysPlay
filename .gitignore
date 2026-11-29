@@ -1,0 +1,4 @@
+
+# Générés par les outils, propres à chaque poste
+.dart_tool/
+.fvm/
