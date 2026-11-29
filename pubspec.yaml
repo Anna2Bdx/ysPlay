@@ -5,20 +5,22 @@ homepage: "https://github.com/shijia2118/ysPlay.git"
 # repository: https://github.com/shijia2118/ysPlay.git
 
 environment:
-  sdk: '>=2.19.2 <4.0.0'
-  flutter: ">=2.5.0"
+  sdk: ^3.13.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  plugin_platform_interface: ^2.0.2
+  plugin_platform_interface: ^2.1.8
+  # Flutter 3.50 : package:flutter/material.dart est déprécié au profit de material_ui.
+  material_ui: ^1.11.1
 
-  dio: ^5.0.0 #网络请求
+  dio: ^5.9.2 #网络请求
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

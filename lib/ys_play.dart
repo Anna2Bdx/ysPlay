@@ -1,5 +1,3 @@
-library ys;
-
 export 'src/ys_play.dart';
 export 'src/ys_play_view.dart';
 

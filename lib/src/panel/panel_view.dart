@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ys_play/src/panel/panel_paint.dart';
 
 class PanelView extends StatefulWidget {

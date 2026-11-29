@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
@@ -11,10 +11,10 @@ class YsPlayView extends StatelessWidget {
   final Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers;
 
   const YsPlayView({
-    Key? key,
-     this.onPlatformViewCreated,
+    super.key,
+    this.onPlatformViewCreated,
     this.gestureRecognizers,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
