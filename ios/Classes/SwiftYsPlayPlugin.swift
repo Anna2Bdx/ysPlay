@@ -58,6 +58,12 @@ public class SwiftYsPlayPlugin: NSObject, FlutterPlugin,EZPlayerDelegate{
     @objc private func notificationAction(notification: Notification) {
         if notification.object != nil {
             playerView = notification.object as? UIView
+            // Flutter a recréé la vue (rotation, changement de mise en page) alors
+            // qu'un flux est en cours : on ré-attache le lecteur à la nouvelle vue,
+            // sinon il continue de dessiner dans l'ancienne (écran noir).
+            if let player = ezPlayer, let view = playerView {
+                player.setPlayerView(view)
+            }
         }
     }
     
@@ -445,6 +451,9 @@ public class SwiftYsPlayPlugin: NSObject, FlutterPlugin,EZPlayerDelegate{
                 _talkPlayer!.destoryPlayer()
                 _talkPlayer = nil
             }
+            // Répondre à Flutter : sans ça, un `await YsPlay.dispose()` ne se
+            // terminait jamais côté Dart.
+            result(true)
         } else {
             result(FlutterMethodNotImplemented)
         }

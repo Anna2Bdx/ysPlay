@@ -696,10 +696,17 @@ public class YsPlayPlugin implements FlutterPlugin, MethodChannel.MethodCallHand
                 if(ezPlayer!=null){
                     ezPlayer.setSurfaceHold(null);
                     ezPlayer.release();
+                    // Sans remise à null, le startRealPlay suivant appelait
+                    // stopRealPlay() sur un lecteur déjà libéré.
+                    ezPlayer = null;
                 }
                 if(talkPlayer != null){
                     talkPlayer.release();
+                    talkPlayer = null;
                 }
+                // Répondre à Flutter : sans ça, un `await YsPlay.dispose()`
+                // ne se terminait jamais côté Dart.
+                result.success(true);
                 break;
             default:
                 result.notImplemented();
@@ -882,8 +889,16 @@ public class YsPlayPlugin implements FlutterPlugin, MethodChannel.MethodCallHand
         }
     };
 
+    // Surface sur laquelle le lecteur dessine actuellement. Quand Flutter recrée la
+    // vue (rotation, changement de mise en page), la NOUVELLE surface arrive le plus
+    // souvent AVANT la destruction de l'ancienne : sans cette identité, le callback
+    // de destruction de l'ancienne vue détachait le lecteur de la nouvelle (écran
+    // noir, flux à relancer). Le flux en cours se ré-attache ainsi tout seul.
+    private SurfaceTexture currentSurface;
+
     @Override
     public void onSurfaceTextureAvailable(SurfaceTexture surface, int width, int height) {
+        currentSurface = surface;
         if (ezPlayer != null) {
             ezPlayer.setSurfaceEx(surface);
         }
@@ -891,6 +906,7 @@ public class YsPlayPlugin implements FlutterPlugin, MethodChannel.MethodCallHand
 
     @Override
     public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) {
+        if (surface != currentSurface) return; // ancienne vue en fin de vie
         if (ezPlayer != null) {
             ezPlayer.setSurfaceEx(surface);
         }
@@ -899,6 +915,8 @@ public class YsPlayPlugin implements FlutterPlugin, MethodChannel.MethodCallHand
 
     @Override
     public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
+        if (surface != currentSurface) return false; // ancienne vue : rien à détacher
+        currentSurface = null;
         if (ezPlayer != null) {
             ezPlayer.setSurfaceEx(null);
         }
